@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140a06">
+<title>Stackhouse Burgers</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#140a06;color:#fff4e6;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  body{background:radial-gradient(60% 60% at 50% 48%,#5e2d15 0%,#2c150c 55%,#140a06 100%)}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:flex-end;
+    padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 14px 18px;pointer-events:none;
+    transition:background .4s}
+  body.menu-open header{background:linear-gradient(#140a06 55%,rgba(20,10,6,0))}
+  .brand{display:flex;align-items:center;gap:10px;text-align:right}
+  .brand svg{width:42px;height:42px;flex:none}
+  .brand b{display:block;font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;font-weight:900;
+    font-size:clamp(17px,2.6vw,24px);letter-spacing:.06em;color:#ffb347;line-height:1}
+  .brand small{display:block;margin-top:4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d9b79a}
+
+  #hint{position:fixed;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));z-index:20;text-align:center;
+    font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#f2cfa8;pointer-events:none;
+    animation:pulse 1.8s ease-in-out infinite;transition:opacity .4s}
+  #hint.gone{opacity:0;animation:none}
+  @keyframes pulse{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+
+  #menu{position:fixed;inset:0;z-index:25;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:96px 18px 40px;background:rgba(20,10,6,.0);visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s}
+  #menu.show{visibility:visible;opacity:1}
+  .wrap{max-width:1040px;margin:0 auto}
+  #menu h1{font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;font-weight:900;
+    font-size:clamp(34px,7vw,64px);letter-spacing:.02em;color:#ffb347;text-align:center}
+  #menu .sub{text-align:center;margin:8px 0 28px;color:#d9b79a;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+    border:1px solid rgba(255,200,140,.18);border-radius:18px;padding:18px 18px 16px;
+    display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(24px)}
+  #menu.show .card{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+  #menu.show .card:nth-child(1){animation-delay:.15s}
+  #menu.show .card:nth-child(2){animation-delay:.23s}
+  #menu.show .card:nth-child(3){animation-delay:.31s}
+  #menu.show .card:nth-child(4){animation-delay:.39s}
+  #menu.show .card:nth-child(5){animation-delay:.47s}
+  #menu.show .card:nth-child(6){animation-delay:.55s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .card .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .card h2{font-size:20px;font-weight:800}
+  .price{font-weight:800;color:#ffb347;white-space:nowrap}
+  .card p{color:#e6cdb5;font-size:14.5px;line-height:1.45}
+  .tag{align-self:flex-start;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    background:#ffb347;color:#2a140b;border-radius:99px;padding:3px 10px;font-weight:800}
+  .foot{text-align:center;margin-top:30px}
+  #again{font:inherit;font-weight:800;letter-spacing:.06em;color:#2a140b;background:#ffb347;border:0;
+    border-radius:99px;padding:14px 28px;cursor:pointer;font-size:15px}
+  #again:active{transform:scale(.97)}
+  .note{margin-top:14px;font-size:12px;color:#a98c75}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div>
+      <b>STACKHOUSE</b>
+      <small>Burgers. Only burgers.</small>
+    </div>
+    <svg viewBox="0 0 64 64" aria-label="Stackhouse logo" role="img">
+      <circle cx="32" cy="32" r="30" fill="#2c150c" stroke="#ffb347" stroke-width="3"/>
+      <path d="M13 29c0-9 8-15 19-15s19 6 19 15z" fill="#e8a24a"/>
+      <circle cx="25" cy="22" r="1.4" fill="#fbe9c4"/><circle cx="33" cy="19" r="1.4" fill="#fbe9c4"/>
+      <circle cx="40" cy="23" r="1.4" fill="#fbe9c4"/>
+      <path d="M12 32c4 3 6-2 10 0s6 3 10 0 6 2 10 0 6-2 10 0v3H12z" fill="#7ac143"/>
+      <rect x="13" y="36" width="38" height="6" rx="3" fill="#5a2f1b"/>
+      <path d="M13 44h38c0 6-6 9-19 9s-19-3-19-9z" fill="#d38f3b"/>
+    </svg>
+  </div>
+</header>
+
+<canvas id="scene"></canvas>
+<p id="hint">Click the burger</p>
+
+<main id="menu" aria-hidden="true">
+  <div class="wrap">
+    <h1>The Menu</h1>
+    <p class="sub">Six burgers. Zero distractions.</p>
+    <div class="grid">
+      <article class="card"><span class="tag">Bestseller</span>
+        <div class="row"><h2>The Classic</h2><span class="price">Rs 890</span></div>
+        <p>Beef patty, melted cheddar, lettuce, tomato, pickles and our house sauce.</p></article>
+      <article class="card">
+        <div class="row"><h2>Double Smash</h2><span class="price">Rs 1,290</span></div>
+        <p>Two smashed patties, double cheese and caramelised onion on a toasted bun.</p></article>
+      <article class="card"><span class="tag">Spicy</span>
+        <div class="row"><h2>Inferno</h2><span class="price">Rs 990</span></div>
+        <p>Jalapeños, pepper jack, chilli mayo and crispy onions.</p></article>
+      <article class="card">
+        <div class="row"><h2>Mushroom Swiss</h2><span class="price">Rs 1,050</span></div>
+        <p>Sautéed mushrooms, Swiss cheese and garlic aioli.</p></article>
+      <article class="card">
+        <div class="row"><h2>Crispy Chicken</h2><span class="price">Rs 940</span></div>
+        <p>Buttermilk fried chicken, crunchy slaw and honey mustard.</p></article>
+      <article class="card"><span class="tag">Veg</span>
+        <div class="row"><h2>Garden Stack</h2><span class="price">Rs 1,090</span></div>
+        <p>Plant-based patty, avocado, tomato, lettuce and vegan mayo.</p></article>
+    </div>
+    <div class="foot">
+      <button id="again" type="button">Build another burger</button>
+      <p class="note">Sample menu. Names and prices are placeholders.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+/*APP_JS*/
+</script>
+</body>
+</html>
